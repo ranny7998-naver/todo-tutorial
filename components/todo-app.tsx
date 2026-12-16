@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, useSyncExternalStore } from "react"
-import { Trash2Icon } from "lucide-react"
+import { ClipboardListIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -57,7 +57,7 @@ export function TodoApp() {
   )
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm">
       <p className="text-xs text-muted-foreground">
         {canSave
           ? "할 일은 이 브라우저에 저장됩니다"
@@ -71,6 +71,25 @@ export function TodoApp() {
         aria-label="새 할 일"
         autoFocus
       />
+      {todos.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              {completedCount} / {todos.length} 완료
+            </span>
+            <span>{Math.round((completedCount / todos.length) * 100)}%</span>
+          </div>
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${(completedCount / todos.length) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
         <TabsList aria-label="필터" className="w-full">
           {FILTERS.map(({ value, label }) => (
@@ -81,13 +100,16 @@ export function TodoApp() {
         </TabsList>
       </Tabs>
       {visibleTodos.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          {todos.length === 0
-            ? "할 일이 없습니다"
-            : "해당하는 할 일이 없습니다"}
-        </p>
+        <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
+          <ClipboardListIcon className="size-8 opacity-40" aria-hidden="true" />
+          <p className="text-sm">
+            {todos.length === 0
+              ? "할 일이 없습니다"
+              : "해당하는 할 일이 없습니다"}
+          </p>
+        </div>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {visibleTodos.map((todo) => (
             <TodoItem
               key={todo.id}
@@ -157,7 +179,7 @@ function TodoItem({
   }
 
   return (
-    <li className="group flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-muted/50">
+    <li className="group flex min-h-12 items-center gap-3 rounded-xl border border-transparent bg-muted/30 px-3 transition-colors hover:border-border hover:bg-muted/60">
       <Checkbox
         checked={todo.completed}
         onCheckedChange={onToggle}
